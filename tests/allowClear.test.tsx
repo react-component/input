@@ -75,6 +75,31 @@ describe.each([
     expect(input.selectionEnd).toBe(3);
   });
 
+  it.each([{ readOnly: true }, { disabled: true }])(
+    'does not activate the clear button when %j',
+    async (inactiveProps) => {
+      const user = userEvent.setup();
+      const onClear = jest.fn();
+      const onChange = jest.fn();
+      const { container, getByRole } = render(
+        <Component
+          {...inactiveProps}
+          defaultValue="test"
+          allowClear
+          onClear={onClear}
+          onChange={onChange}
+        />,
+      );
+
+      const clearButton = container.querySelector('button')!;
+      expect(clearButton).toBeDisabled();
+      await user.click(clearButton);
+      expect(getByRole('textbox')).toHaveValue('test');
+      expect(onClear).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    },
+  );
+
   it('uses the default accessible name and supports Space activation', async () => {
     const user = userEvent.setup();
     const { getByRole } = render(<Component defaultValue="test" allowClear />);
