@@ -87,6 +87,7 @@ const BaseInput = React.forwardRef<HolderRef, BaseInputProps>((props, ref) => {
         <button
           type="button"
           tabIndex={allowClearConfig.tabIndex}
+          disabled={disabled || readOnly}
           aria-label={allowClearConfig.label ?? 'Clear'}
           onClick={(event) => {
             handleReset?.(event);
