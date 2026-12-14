@@ -256,9 +256,7 @@ describe('BaseInput', () => {
     ).toBe('blue');
     expect(
       container.container.querySelector('.rc-input-clear-icon'),
-    ).toHaveStyle({
-      color: 'green',
-    });
+    ).toHaveProperty('style.color', 'green');
   });
 
   it('with addon and disabled', () => {

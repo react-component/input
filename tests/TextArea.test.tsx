@@ -189,6 +189,7 @@ describe('TextArea', () => {
     const wrapper = document.createElement('textarea');
     wrapper.id = 'test';
     wrapper.wrap = 'wrap';
+    wrapper.style.fontFamily = 'monospace';
     calculateNodeStyling(wrapper, true);
     const value = calculateNodeStyling(wrapper, true);
     expect(value).toEqual({
@@ -196,7 +197,7 @@ describe('TextArea', () => {
       boxSizing: 'border-box',
       paddingSize: 4,
       sizingStyle:
-        'letter-spacing:normal;line-height:normal;padding-top:2px;padding-bottom:2px;font-family:-webkit-small-control;font-weight:;font-size:;font-variant:;text-rendering:auto;text-transform:none;width:;text-indent:0;padding-left:2px;padding-right:2px;border-width:1px;box-sizing:border-box;word-break:;white-space:pre-wrap',
+        'letter-spacing:normal;line-height:normal;padding-top:2px;padding-bottom:2px;font-family:monospace;font-weight:;font-size:;font-variant:;text-rendering:auto;text-transform:none;width:;text-indent:0;padding-left:2px;padding-right:2px;border-width:1px;box-sizing:border-box;word-break:;white-space:pre-wrap',
     });
   });
 
@@ -364,9 +365,7 @@ describe('TextArea', () => {
     expect(container.querySelector('.rc-textarea-clear-icon')).toHaveClass(
       'custom-clear',
     );
-    expect(container.querySelector('.rc-textarea-clear-icon')).toHaveStyle({
-      color: 'orange',
-    });
+    expect(container.querySelector('.rc-textarea-clear-icon')).toHaveProperty('style.color', 'orange');
     expect(container).toMatchSnapshot();
   });
 

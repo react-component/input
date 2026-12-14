@@ -369,9 +369,7 @@ describe('Input allowClear', () => {
     expect(container.querySelector('.rc-input-clear-icon')).toHaveClass(
       'custom-clear',
     );
-    expect(container.querySelector('.rc-input-clear-icon')).toHaveStyle({
-      color: 'orange',
-    });
+    expect(container.querySelector('.rc-input-clear-icon')).toHaveProperty('style.color', 'orange');
     expect(container).toMatchSnapshot();
   });
 });
