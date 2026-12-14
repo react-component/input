@@ -55,9 +55,9 @@ describe('Input', () => {
     fireEvent.keyDown(inputEl, { key: 'Enter' });
     fireEvent.keyDown(inputEl, { key: 'Enter' });
     fireEvent.keyUp(inputEl, { key: 'Enter' });
-    expect(onKeyDown).toBeCalledTimes(2);
-    expect(onPressEnter).toBeCalledTimes(1);
-    expect(onKeyUp).toBeCalledTimes(1);
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    expect(onPressEnter).toHaveBeenCalledTimes(1);
+    expect(onKeyUp).toHaveBeenCalledTimes(1);
   });
 
   it('should trigger onPressEnter after trigger onBlur', () => {
@@ -70,8 +70,8 @@ describe('Input', () => {
     fireEvent.keyDown(inputEl, { key: 'Enter' });
     fireEvent.blur(inputEl);
     fireEvent.keyDown(inputEl, { key: 'Enter' });
-    expect(onBlur).toBeCalled();
-    expect(onPressEnter).toBeCalledTimes(2);
+    expect(onBlur).toHaveBeenCalled();
+    expect(onPressEnter).toHaveBeenCalledTimes(2);
   });
 
   it('should trigger onPressEnter after disabled', () => {
@@ -85,7 +85,7 @@ describe('Input', () => {
     rerender(<Input onPressEnter={onPressEnter} disabled={true} />);
     expect(inputEl.disabled).toBe(true);
     fireEvent.keyDown(inputEl, { key: 'Enter' });
-    expect(onPressEnter).toBeCalledTimes(2);
+    expect(onPressEnter).toHaveBeenCalledTimes(2);
   });
 
   it('should trigger onChange', () => {
@@ -369,9 +369,7 @@ describe('Input allowClear', () => {
     expect(container.querySelector('.rc-input-clear-icon')).toHaveClass(
       'custom-clear',
     );
-    expect(container.querySelector('.rc-input-clear-icon')).toHaveStyle({
-      color: 'orange',
-    });
+    expect(container.querySelector('.rc-input-clear-icon')).toHaveProperty('style.color', 'orange');
     expect(container).toMatchSnapshot();
   });
 });
