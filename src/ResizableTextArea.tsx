@@ -83,7 +83,7 @@ const ResizableTextArea = React.forwardRef<ResizableTextAreaRef, TextAreaProps>(
       if (needAutoSize) {
         startResize();
       }
-    }, [value, minRows, maxRows, needAutoSize]);
+    }, [value, restProps.placeholder, minRows, maxRows, needAutoSize]);
 
     useLayoutEffect(() => {
       if (resizeState === RESIZE_START) {

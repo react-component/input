@@ -96,6 +96,30 @@ describe('TextArea', () => {
     expect(textarea.value).toBe('222');
   });
 
+  it('resizes an empty textarea when the placeholder changes', () => {
+    const height = jest
+      .spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function () {
+        return this.value.split('\n').length * 20;
+      });
+
+    try {
+      const { container, rerender } = render(
+        <TextArea autoSize placeholder="Name" />,
+      );
+      const textarea = container.querySelector('textarea');
+      const initialHeight = parseFloat(textarea.style.height);
+
+      rerender(<TextArea autoSize placeholder={'First name\nLast name'} />);
+      expect(parseFloat(textarea.style.height)).toBe(initialHeight + 20);
+
+      rerender(<TextArea autoSize placeholder="Name" />);
+      expect(parseFloat(textarea.style.height)).toBe(initialHeight);
+    } finally {
+      height.mockRestore();
+    }
+  });
+
   it('should auto calculate height according to content length and autoSize property', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     const onInternalAutoSize = jest.fn();
