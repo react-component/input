@@ -165,4 +165,31 @@ describe('TextArea.Count', () => {
       container.querySelector('textarea')?.getAttribute('maxlength'),
     ).toEqual('33');
   });
+
+  it('textarea using the input method should trigger onChange once', () => {
+    const onChange = jest.fn();
+    const { container } = render(<TextArea onChange={onChange} />);
+    const textarea = container.querySelector('textarea')!;
+    fireEvent.compositionStart(textarea);
+    fireEvent.compositionUpdate(textarea, { data: '你' });
+    fireEvent.compositionEnd(textarea, { data: '你好' });
+    fireEvent.input(textarea, { target: { value: '你好' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('textarea using the input method with the final value on compositionEnd should trigger onChange once', () => {
+    const onChange = jest.fn();
+    const { container } = render(<TextArea onChange={onChange} />);
+    const textarea = container.querySelector('textarea')!;
+    fireEvent.compositionStart(textarea);
+    fireEvent.compositionUpdate(textarea, { data: '你' });
+    // A real textarea already holds the composed text when `compositionend` is dispatched
+    fireEvent.compositionEnd(textarea, {
+      data: '你好',
+      target: { value: '你好' },
+    });
+    fireEvent.input(textarea, { target: { value: '你好' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].target.value).toBe('你好');
+  });
 });

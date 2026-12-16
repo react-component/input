@@ -8,6 +8,7 @@ import useCountDisplay from './hooks/useCountDisplay';
 import useCountExceed from './hooks/useCountExceed';
 import useMergedValue from './hooks/useMergedValue';
 import type {
+  ChangeEventInfo,
   ResizableTextAreaRef,
   TextAreaProps,
   TextAreaRef,
@@ -96,8 +97,15 @@ const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
         | React.ChangeEvent<HTMLTextAreaElement>
         | React.CompositionEvent<HTMLTextAreaElement>,
       currentValue: string,
+      info: ChangeEventInfo,
     ) => {
       const cutValue = getExceedValue(currentValue, compositionRef.current);
+
+      if (info.source === 'compositionEnd' && currentValue === cutValue) {
+        // Avoid triggering twice
+        // https://github.com/ant-design/ant-design/issues/46587
+        return;
+      }
       setValue(cutValue);
 
       resolveOnChange(e.currentTarget, e, onChange, cutValue);
@@ -115,12 +123,16 @@ const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
       HTMLTextAreaElement
     > = (e) => {
       compositionRef.current = false;
-      triggerChange(e, e.currentTarget.value);
+      triggerChange(e, e.currentTarget.value, {
+        source: 'compositionEnd',
+      });
       onCompositionEnd?.(e);
     };
 
     const onInternalChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      triggerChange(e, e.target.value);
+      triggerChange(e, e.target.value, {
+        source: 'change',
+      });
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
