@@ -8,6 +8,8 @@ const sharedHeadStyle: React.CSSProperties = {
   padding: 0,
 };
 
+const characterLimit = 20;
+
 const Demo: FC = () => {
   return (
     <div
@@ -30,6 +32,15 @@ const Demo: FC = () => {
         count={{
           show: true,
           max: 5,
+        }}
+      />
+      <h4 style={sharedHeadStyle}>Remaining characters</h4>
+      <Input
+        aria-label="Message"
+        prefixCls="rc-input"
+        maxLength={characterLimit}
+        count={{
+          show: ({ count }) => `${Math.max(0, characterLimit - count)} left`,
         }}
       />
       <h4 style={sharedHeadStyle}>Customize strategy</h4>
