@@ -173,7 +173,8 @@ const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
     };
 
     const clearConfig = useAllowClear(allowClear);
-    const isPureTextArea = !autoSize && !showCount && clearConfig.disabled;
+    const isPureTextArea =
+      !autoSize && !countConfig.show && clearConfig.disabled;
 
     return (
       <BaseInput
@@ -186,7 +187,7 @@ const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
         classNames={{
           ...classNames,
           affixWrapper: clsx(classNames?.affixWrapper, {
-            [`${prefixCls}-show-count`]: showCount,
+            [`${prefixCls}-show-count`]: countConfig.show,
             [`${prefixCls}-textarea-allow-clear`]: !clearConfig.disabled,
           }),
         }}
