@@ -46,19 +46,18 @@ export interface NodeType {
   boxSizing: string;
 }
 
-const computedStyleCache: Record<string, NodeType> = {};
-let hiddenTextarea: HTMLTextAreaElement;
+const computedStyleCache = new WeakMap<HTMLElement, NodeType>();
+const hiddenTextareas = new WeakMap<Document, HTMLTextAreaElement>();
 
 export function calculateNodeStyling(node: HTMLElement, useCache = false) {
-  const nodeRef = (node.getAttribute('id') ||
-    node.getAttribute('data-reactid') ||
-    node.getAttribute('name')) as string;
-
-  if (useCache && computedStyleCache[nodeRef]) {
-    return computedStyleCache[nodeRef];
+  const cached = useCache && computedStyleCache.get(node);
+  if (cached) {
+    return cached;
   }
 
-  const style = window.getComputedStyle(node);
+  const style = (node.ownerDocument.defaultView || window).getComputedStyle(
+    node,
+  );
 
   const boxSizing =
     style.getPropertyValue('box-sizing') ||
@@ -84,8 +83,8 @@ export function calculateNodeStyling(node: HTMLElement, useCache = false) {
     boxSizing,
   };
 
-  if (useCache && nodeRef) {
-    computedStyleCache[nodeRef] = nodeInfo;
+  if (useCache) {
+    computedStyleCache.set(node, nodeInfo);
   }
 
   return nodeInfo;
@@ -97,15 +96,20 @@ export default function calculateAutoSizeStyle(
   minRows: number | null = null,
   maxRows: number | null = null,
 ): React.CSSProperties {
+  const { ownerDocument } = uiTextNode;
+  let hiddenTextarea = hiddenTextareas.get(ownerDocument);
   if (!hiddenTextarea) {
-    hiddenTextarea = document.createElement('textarea');
+    hiddenTextarea = ownerDocument.createElement('textarea');
     hiddenTextarea.setAttribute('tab-index', '-1');
     hiddenTextarea.setAttribute('aria-hidden', 'true');
     // fix: A form field element should have an id or name attribute
     // A form field element has neither an id nor a name attribute. This might prevent the browser from correctly autofilling the form.
     // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea
     hiddenTextarea.setAttribute('name', 'hiddenTextarea');
-    document.body.appendChild(hiddenTextarea);
+    hiddenTextareas.set(ownerDocument, hiddenTextarea);
+  }
+  if (!hiddenTextarea.isConnected) {
+    ownerDocument.body.appendChild(hiddenTextarea);
   }
 
   // Fix wrap="off" issue
