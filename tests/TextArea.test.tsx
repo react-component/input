@@ -185,6 +185,31 @@ describe('TextArea', () => {
     expect(container.firstChild).toMatchSnapshot();
   });
 
+  it('keeps the measurement node and sizing styles in the textarea document', () => {
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    try {
+      const doc = frame.contentDocument!;
+      const local = document.createElement('textarea');
+      const inner = doc.body.appendChild(doc.createElement('textarea'));
+      local.name = inner.name = 'message';
+      local.style.lineHeight = '40px';
+      inner.style.lineHeight = '20px';
+      calculateNodeStyling(local, true);
+      calculateAutoSizeStyle(inner, true);
+
+      const selector = 'textarea[aria-hidden="true"]';
+      const probe = doc.querySelector<HTMLTextAreaElement>(selector);
+      expect(probe?.style.lineHeight).toBe('20px');
+      calculateAutoSizeStyle(inner, true);
+      expect(doc.querySelector(selector)).toBe(probe);
+      probe!.remove();
+      calculateAutoSizeStyle(inner, true);
+      expect(doc.querySelectorAll(selector)).toHaveLength(1);
+    } finally {
+      frame.remove();
+    }
+  });
+
   it('calculateNodeStyling works correctly', () => {
     const wrapper = document.createElement('textarea');
     wrapper.id = 'test';
