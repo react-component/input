@@ -5,6 +5,27 @@ import { TextArea } from '../src';
 const getSegments = (val: string) => [...new Intl.Segmenter().segment(val)];
 
 describe('TextArea.Count', () => {
+  it('uses the merged count setting for the wrapper class', () => {
+    const { container, rerender } = render(
+      <TextArea count={{ show: true }} value="count" />,
+    );
+    expect(container.querySelector('.rc-textarea-show-count')).toHaveAttribute(
+      'data-count',
+      '5',
+    );
+    rerender(
+      <TextArea
+        showCount
+        count={{ show: false }}
+        value="count"
+        suffix="units"
+      />,
+    );
+    expect(
+      container.querySelector('.rc-textarea-affix-wrapper'),
+    ).not.toHaveClass('rc-textarea-show-count');
+  });
+
   it('basic emoji take length', () => {
     const { container } = render(
       <TextArea count={{ show: true }} value="👨‍👩‍👧‍👦" />,

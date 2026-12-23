@@ -369,10 +369,11 @@ describe('TextArea', () => {
     expect(container).toMatchSnapshot();
   });
 
-  it('should be resized with textarea', async () => {
+  const countOptions = [{ showCount: true }, { count: { show: true } }];
+  it.each(countOptions)('resizes the wrapper %j', async (props) => {
     const onResize = jest.fn();
     const { container } = render(
-      <TextArea onResize={onResize} showCount style={{ height: 200 }} />,
+      <TextArea onResize={onResize} {...props} style={{ height: 200 }} />,
     );
     await wait();
     expect(
