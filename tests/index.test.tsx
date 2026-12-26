@@ -1,12 +1,38 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { ElementType } from 'react';
 import { spyElementPrototypes } from '@rc-component/util';
-import Input from '../src';
+import Input, { TextArea } from '../src';
 import type { InputRef } from '../src/interface';
 import { resolveOnChange } from '../src/utils/commonUtils';
 
 describe('Input', () => {
+  it.each([
+    ['Input', Input],
+    ['TextArea', TextArea],
+  ] as const)(
+    'ignores IME confirmation after composition ends in %s',
+    (_, Component) => {
+      const onPressEnter = jest.fn();
+      const onKeyDown = jest.fn();
+      const { container } = render(
+        <Component onPressEnter={onPressEnter} onKeyDown={onKeyDown} />,
+      );
+      const field = within(container).getByRole('textbox');
+
+      fireEvent.keyDown(field, {
+        key: 'Enter',
+        keyCode: 229,
+        isComposing: false,
+      });
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+      expect(onPressEnter).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(field, { key: 'Enter', keyCode: 13 });
+      expect(onPressEnter).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('should support maxLength', () => {
     const { container } = render(<Input prefixCls="rc-input" maxLength={3} />);
     expect(container).toMatchSnapshot();

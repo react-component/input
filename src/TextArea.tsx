@@ -13,7 +13,7 @@ import type {
   TextAreaRef,
 } from './interface';
 import ResizableTextArea from './ResizableTextArea';
-import { resolveOnChange } from './utils/commonUtils';
+import { isEnterKey, resolveOnChange } from './utils/commonUtils';
 
 const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
   (
@@ -124,7 +124,7 @@ const TextArea = React.forwardRef<TextAreaRef, TextAreaProps>(
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === 'Enter' && onPressEnter && !e.nativeEvent.isComposing) {
+      if (onPressEnter && isEnterKey(e)) {
         onPressEnter(e);
       }
       onKeyDown?.(e);

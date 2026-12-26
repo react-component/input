@@ -19,7 +19,7 @@ import useCountDisplay from './hooks/useCountDisplay';
 import useCountExceed from './hooks/useCountExceed';
 import useMergedValue from './hooks/useMergedValue';
 import type { ChangeEventInfo, InputProps, InputRef } from './interface';
-import { resolveOnChange } from './utils/commonUtils';
+import { isEnterKey, resolveOnChange } from './utils/commonUtils';
 
 const Input = forwardRef<InputRef, InputProps>((props, ref) => {
   const {
@@ -142,12 +142,7 @@ const Input = forwardRef<InputRef, InputProps>((props, ref) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (
-      onPressEnter &&
-      e.key === 'Enter' &&
-      !keyLockRef.current &&
-      !e.nativeEvent.isComposing
-    ) {
+    if (onPressEnter && !keyLockRef.current && isEnterKey(e)) {
       keyLockRef.current = true;
       onPressEnter(e);
     }

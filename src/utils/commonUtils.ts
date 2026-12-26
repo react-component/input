@@ -1,6 +1,15 @@
 import type React from 'react';
-import { isReactRenderable } from '@rc-component/util';
+import { isReactRenderable, KeyCode } from '@rc-component/util';
 import type { BaseInputProps, InputProps } from '../interface';
+
+export function isEnterKey(event: React.KeyboardEvent) {
+  // The IME can finish composition before dispatching the confirming keydown.
+  return (
+    event.key === 'Enter' &&
+    !event.nativeEvent.isComposing &&
+    event.nativeEvent.keyCode !== KeyCode.WIN_IME
+  );
+}
 
 export function hasAddon(props: BaseInputProps | InputProps) {
   return (
