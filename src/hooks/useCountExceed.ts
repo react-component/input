@@ -24,7 +24,11 @@ export default function useCountExceed<
 
   React.useEffect(() => {
     if (selection) {
-      getTargetRef.current()?.setSelectionRange(...selection);
+      const target = getTargetRef.current();
+      // Input types such as email and number do not support selection.
+      if (typeof target?.selectionStart === 'number') {
+        target.setSelectionRange(...selection);
+      }
       setSelection(null);
     }
   }, [selection]);

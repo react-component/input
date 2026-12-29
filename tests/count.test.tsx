@@ -109,6 +109,31 @@ describe('Input.Count', () => {
     expect(setSelectionRange).toHaveBeenCalledWith(2, 2);
   });
 
+  it.each(['email', 'number'])(
+    'should format type=%s without restoring an unsupported selection',
+    (type) => {
+      const onChange = jest.fn();
+      const { container } = render(
+        <Input
+          type={type}
+          count={{
+            max: 3,
+            exceedFormatter: (val, { max }) => val.slice(0, max),
+          }}
+          onChange={onChange}
+        />,
+      );
+      const input = container.querySelector('input')!;
+      const setSelectionRange = jest.spyOn(input, 'setSelectionRange');
+
+      fireEvent.change(input, { target: { value: '1234' } });
+
+      expect(input.value).toBe('123');
+      expect(onChange.mock.calls[0][0].target.value).toBe('123');
+      expect(setSelectionRange).not.toHaveBeenCalled();
+    },
+  );
+
   it('should not restore selection again on unrelated rerender', () => {
     const count = {
       show: true,
