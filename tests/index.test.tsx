@@ -115,6 +115,23 @@ describe('Input', () => {
     expect(inputEl.value).toEqual('Bamboo');
   });
 
+  it('respects preventDefault on mouse down without disabling suffix focus', async () => {
+    const user = userEvent.setup();
+    const { getByRole, getByText } = render(
+      <Input
+        allowClear
+        suffix="suffix"
+        onMouseDown={(event) => event.preventDefault()}
+      />,
+    );
+    const input = getByRole('textbox');
+    await user.click(input);
+    expect(input).not.toHaveFocus();
+
+    await user.click(getByText('suffix'));
+    expect(input).toHaveFocus();
+  });
+
   it('should focus input after clear', async () => {
     const user = userEvent.setup();
     const { container } = render(

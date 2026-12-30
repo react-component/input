@@ -49,7 +49,9 @@ const BaseInput = React.forwardRef<HolderRef, BaseInputProps>((props, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const onInputClick: React.MouseEventHandler = (e) => {
-    if (containerRef.current?.contains(e.target as Element)) {
+    // Let the native input handle focus so onMouseDown can prevent it.
+    const target = e.target as Element;
+    if (target.tagName !== 'INPUT' && containerRef.current?.contains(target)) {
       triggerFocus?.();
     }
   };
