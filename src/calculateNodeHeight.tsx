@@ -49,6 +49,10 @@ export interface NodeType {
 const computedStyleCache: Record<string, NodeType> = {};
 let hiddenTextarea: HTMLTextAreaElement;
 
+function canMeasureRows(rows: number | null) {
+  return rows === null || (Number.isInteger(rows) && rows >= 1 && rows <= 1000);
+}
+
 export function calculateNodeStyling(node: HTMLElement, useCache = false) {
   const nodeRef = (node.getAttribute('id') ||
     node.getAttribute('data-reactid') ||
@@ -148,21 +152,38 @@ export default function calculateAutoSizeStyle(
   }
 
   if (minRows !== null || maxRows !== null) {
-    // measure height of a textarea with a single row
-    hiddenTextarea.value = ' ';
-    const singleRowHeight = hiddenTextarea.scrollHeight - paddingSize;
-    if (minRows !== null) {
-      minHeight = singleRowHeight * minRows;
-      if (boxSizing === 'border-box') {
-        minHeight = minHeight + paddingSize + borderSize;
+    // Keep both limits on the same scale if either needs the legacy calculation.
+    let singleRowHeight: number | undefined;
+    if (!canMeasureRows(minRows) || !canMeasureRows(maxRows)) {
+      hiddenTextarea.value = ' ';
+      singleRowHeight = hiddenTextarea.scrollHeight - paddingSize;
+    }
+
+    const getRowsHeight = (rows: number) => {
+      if (singleRowHeight !== undefined) {
+        const contentHeight = singleRowHeight * rows;
+        return boxSizing === 'border-box'
+          ? contentHeight + paddingSize + borderSize
+          : contentHeight;
       }
+
+      // scrollHeight rounds to whole pixels, so measure all rows together.
+      if (rows > 1) {
+        hiddenTextarea.style.whiteSpace = 'pre';
+      }
+      hiddenTextarea.value = rows === 1 ? ' ' : '\n'.repeat(rows - 1);
+      const scrollHeight = hiddenTextarea.scrollHeight;
+      return boxSizing === 'border-box'
+        ? scrollHeight + borderSize
+        : scrollHeight - paddingSize;
+    };
+
+    if (minRows !== null) {
+      minHeight = getRowsHeight(minRows);
       height = Math.max(minHeight, height);
     }
     if (maxRows !== null) {
-      maxHeight = singleRowHeight * maxRows;
-      if (boxSizing === 'border-box') {
-        maxHeight = maxHeight + paddingSize + borderSize;
-      }
+      maxHeight = maxRows === minRows ? minHeight! : getRowsHeight(maxRows);
       overflowY = height > maxHeight ? undefined : 'hidden';
       height = Math.min(maxHeight, height);
     }

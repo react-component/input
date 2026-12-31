@@ -236,6 +236,100 @@ describe('TextArea', () => {
     );
   });
 
+  describe('autoSize with fractional line heights', () => {
+    let textarea: HTMLTextAreaElement;
+    let scrollHeight: jest.SpyInstance;
+
+    beforeEach(() => {
+      textarea = document.createElement('textarea');
+      textarea.style.cssText =
+        'box-sizing: border-box; border: 0; padding: 4px; line-height: 20.4px';
+      scrollHeight = jest
+        .spyOn(Element.prototype, 'scrollHeight', 'get')
+        .mockImplementation(function (this: HTMLTextAreaElement) {
+          const { whiteSpace, lineHeight, paddingTop, paddingBottom } =
+            this.style;
+          const rows =
+            whiteSpace === 'normal' || whiteSpace === 'nowrap'
+              ? 1
+              : this.value.split('\n').length;
+          return Math.round(
+            rows * parseFloat(lineHeight) +
+              parseFloat(paddingTop) +
+              parseFloat(paddingBottom),
+          );
+        });
+    });
+
+    afterEach(() => {
+      scrollHeight.mockRestore();
+    });
+
+    it('allows scrolling only when content exceeds maxRows', () => {
+      textarea.value = 'a\n'.repeat(7) + 'a';
+      expect(calculateAutoSizeStyle(textarea, false, null, 8)).toMatchObject({
+        height: 171,
+        maxHeight: 171,
+        overflowY: 'hidden',
+      });
+      expect(scrollHeight).toHaveBeenCalledTimes(2);
+
+      textarea.value += '\na';
+      expect(calculateAutoSizeStyle(textarea, false, 1, 8)).toMatchObject({
+        height: 171,
+        minHeight: 28,
+        maxHeight: 171,
+        overflowY: undefined,
+      });
+      expect(scrollHeight).toHaveBeenCalledTimes(5);
+    });
+
+    it('subtracts fractional padding once for a content-box minimum', () => {
+      textarea.style.boxSizing = 'content-box';
+      textarea.style.padding = '4.25px';
+      expect(calculateAutoSizeStyle(textarea, false, 8)).toMatchObject({
+        height: 163.5,
+        minHeight: 163.5,
+      });
+      expect(scrollHeight).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(['normal', 'nowrap'])(
+      'preserves newlines only for row measurements with white-space: %s',
+      (whiteSpace) => {
+        // jsdom drops white-space after an empty word-break declaration.
+        textarea.style.wordBreak = 'normal';
+        textarea.style.whiteSpace = whiteSpace;
+        textarea.style.border = '1px solid';
+        textarea.value = 'a\nb';
+        expect(
+          calculateAutoSizeStyle(textarea, false, 1000, 1000),
+        ).toMatchObject({
+          height: 20410,
+          minHeight: 20410,
+          maxHeight: 20410,
+        });
+        expect(scrollHeight).toHaveBeenCalledTimes(2);
+        expect(calculateAutoSizeStyle(textarea).height).toBe(30);
+      },
+    );
+
+    it.each([
+      [1000, 1001],
+      [8, Number.MAX_SAFE_INTEGER],
+      [8, Infinity],
+      [0, 8],
+      [-1, 8],
+      [1.5, 8],
+    ])('uses a single row for both limits %s and %s', (min, max) => {
+      expect(calculateAutoSizeStyle(textarea, false, min, max)).toMatchObject({
+        minHeight: 20 * min + 8,
+        maxHeight: 20 * max + 8,
+      });
+      expect(scrollHeight).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('handleKeyDown', () => {
     const onPressEnter = jest.fn();
     const onKeyDown = jest.fn();
