@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import type { ResizableTextAreaRef, TextAreaProps } from '../src';
 import { ResizableTextArea } from '../src';
@@ -20,4 +20,21 @@ jest.mock('../src/ResizableTextArea', () => {
 it('should have no onPressEnter prop', () => {
   render(<ResizableTextArea defaultValue="test" />);
   expect(resizableTextAreaProps().onPressEnter).toBeUndefined();
+});
+
+it('remeasures an uncontrolled textarea when its content changes', () => {
+  const onInternalAutoSize = jest.fn();
+  const { getByRole } = render(
+    <ResizableTextArea
+      autoSize
+      defaultValue="first"
+      {...{ onInternalAutoSize }}
+    />,
+  );
+  onInternalAutoSize.mockClear();
+
+  fireEvent.change(getByRole('textbox'), {
+    target: { value: 'first\nsecond' },
+  });
+  expect(onInternalAutoSize).toHaveBeenCalledTimes(1);
 });
